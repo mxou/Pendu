@@ -18,14 +18,13 @@ document.addEventListener("DOMContentLoaded", function () {
     .then((response) => response.json())
     .then((data) => {
       wordsList = data.mots;
-      console.log("Mots chargés :", wordsList);
+
       let n = randomIntFromInterval(0, wordsList.length - 1);
       wordToGuess = wordsList[n];
       initWordLength(wordToGuess);
     });
 
   reload_button.addEventListener("click", function () {
-    // initWordLength(wordToGuess);
     location.reload();
   });
 
@@ -33,6 +32,10 @@ document.addEventListener("DOMContentLoaded", function () {
   let trys_left = 10;
 
   trys_left_output.textContent = `Essais restants : ${trys_left}`;
+
+  function normalizeLetter(letter) {
+    return letter.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
 
   function compare(wordToGuess, lettre) {
     lettre = lettre.toLowerCase();
@@ -47,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let found = false;
 
     for (let i = 0; i < wordToGuess.length; i++) {
-      if (wordToGuess[i] === lettre) {
+      if (normalizeLetter(wordToGuess[i].toLowerCase()) === normalizeLetter(lettre)) {
         const letterElement = output_container.children[i];
         letterElement.textContent = lettre;
         letterElement.classList.add("filled", "revealed");
